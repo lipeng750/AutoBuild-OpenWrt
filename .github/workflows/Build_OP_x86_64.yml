@@ -76,8 +76,11 @@ jobs:
         
     - name: Download package
       working-directory: ./openwrt
+      env:
+        # Prevent indefinite hang when an upstream mirror stalls (download.pl reads CURL_OPTIONS)
+        CURL_OPTIONS: "--max-time 300 --speed-time 60 --speed-limit 1024"
       run: |
-        make download -j$(nproc)
+        timeout 1800 make download -j$(nproc) || make download -j1 V=s
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
 
