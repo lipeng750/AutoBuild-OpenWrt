@@ -52,6 +52,10 @@ jobs:
       working-directory: ./openwrt
       run: |
         ./scripts/feeds update -a
+        # gn 2026-12-10 requires CIPD toolchain (unavailable in OpenWrt build env), pin to last known-good 2026-10-15
+        sed -i 's/^PKG_SOURCE_DATE:=.*/PKG_SOURCE_DATE:=2026-10-15/' feeds/helloworld/gn/Makefile
+        sed -i 's/^PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=f90c3d9df882a9da4a66457f47dd3d99b3df3dd5/' feeds/helloworld/gn/Makefile
+        sed -i 's/^PKG_MIRROR_HASH:=.*/PKG_MIRROR_HASH:=19dc671e1597478052443bdcb852c13320bd64f0a658e7d9e7f7d1ee93953cab/' feeds/helloworld/gn/Makefile
         ./scripts/feeds install -a
         ./scripts/feeds install -a
 
@@ -89,6 +93,7 @@ jobs:
       env:
         # CMake 4.x dropped compatibility with <3.5 policy versions (dwarves-1.27 etc.)
         CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+        CURL_OPTIONS: "--max-time 300 --speed-time 60 --speed-limit 1024"
       run: |
         echo -e "$(nproc) thread build."
         make -j$(nproc) V=s
